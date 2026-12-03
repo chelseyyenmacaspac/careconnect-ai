@@ -33,6 +33,12 @@ Install the required packages:
 
 pip install -r requirements.txt
 
+Add your Gemini API key. Create a file at `.streamlit/secrets.toml` with this line:
+
+GEMINI_API_KEY = "your-key-here"
+
+(This file is in .gitignore, so the key is never uploaded. You can also run `export GEMINI_API_KEY="your-key-here"` in the terminal instead.)
+
 Start the chatbot:
 
 python -m streamlit run app.py

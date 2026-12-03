@@ -10,6 +10,17 @@ from rag import search_knowledge
 from mcp_client import create_mcp_ticket
 
 
+# Read the Gemini key from the terminal or from .streamlit/secrets.toml
+def get_api_key():
+    key = os.environ.get("GEMINI_API_KEY")
+    if key:
+        return key
+    try:
+        return st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        return None
+
+
 # Shared information between agents
 class SupportState(TypedDict):
     question: str
@@ -73,7 +84,7 @@ def knowledge_agent(state):
     context = search_knowledge(question)
 
     try:
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = get_api_key()
 
         if not api_key:
             raise ValueError("GEMINI_API_KEY is missing")
@@ -101,7 +112,7 @@ User Question:
 """
 
         result = client.models.generate_content(
-            model="gemini-4-neon",
+            model="gemini-3.8-flash",
             contents=prompt
         )
 
