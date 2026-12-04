@@ -33,6 +33,23 @@ python mcp_client.py                # MCP demo: list tools, search guide, check 
 python check_llm.py                 # optional: test the AI writer (Ollama) and time its answers
 ```
 
+## Demo link (Streamlit Community Cloud, free)
+
+The app runs on Streamlit Community Cloud with no settings. Ollama can't run there, so the AI writer is off
+and every answer comes straight from the IT guide, which is the fully tested mode. The repo is public, so the
+free tier works as is.
+
+1. Go to https://share.streamlit.io and click **Continue with GitHub**. Allow access.
+2. Click **Create app**, then **Deploy a public app from GitHub**.
+3. Fill in **Repository** `chelseyyenmacaspac/careconnect-ai`, **Branch** `main`, **Main file path** `app.py`.
+4. Optional: change **App URL** to something short, like `careconnect-group5`.
+5. Open **Advanced settings**, pick **Python 3.12**, and click **Save**. Leave Secrets empty.
+6. Click **Deploy**. The first build takes a few minutes. The first visit then downloads the search model,
+   which takes about a minute more.
+
+A free app goes to sleep after a while with no visitors. Open the link about 10 minutes before class, and if
+it shows a "wake up" button, click it and wait for it to load.
+
 ## AI writer with Ollama (free, no API key)
 
 The agents, routing, fixes and tickets never need a language model. The AI writer only turns the matched
