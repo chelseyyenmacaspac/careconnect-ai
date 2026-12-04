@@ -35,6 +35,20 @@ python mcp_client.py                # MCP demo: list tools, search guide, check 
 python check_llm.py                 # optional: test the AI writer (Ollama) and time its answers
 ```
 
+## Sample runs
+
+Screenshots from a real run of the app and tools (made-up demo data):
+
+| | |
+|---|---|
+| 1. Maria's locked Epic account is unlocked after she says yes | ![Account unlock](docs/screenshots/01-maria-account-unlock.png) |
+| 2. Jordan's guest WiFi question answered from the IT guide (RAG, with source) | ![Guest WiFi](docs/screenshots/02-jordan-guest-wifi-rag.png) |
+| 3. Epic outage: urgent P1 ticket, second report grouped into it | ![Outage](docs/screenshots/03-outage-p1-two-reports-grouped.png) |
+| 4. Dr. Chen's MFA moved to a new phone after a yes | ![MFA reset](docs/screenshots/04-dr-chen-mfa-reset.png) |
+| 5. Priya (IT analyst) sees the open ticket queue | ![Ticket queue](docs/screenshots/05-priya-ticket-queue.png) |
+| 6. `python tests/run_tests.py`: 46 of 46 scenarios pass | ![Tests](docs/screenshots/06-tests-passing.png) |
+| 7. `python mcp_client.py`: MCP server lists its 7 tools and runs them | ![MCP](docs/screenshots/07-mcp-client-tools.png) |
+
 ## Demo link (Streamlit Community Cloud, free)
 
 Live at https://chelseyyenmacaspac-careconnect-ai-app-0osaws.streamlit.app/. The app runs on Streamlit Community Cloud with no settings. Ollama can't run there, so the AI writer is off
