@@ -1,0 +1,20 @@
+{
+  "_note": "Example messages per category for the meaning-based classifier (embeddings). Add more when testing finds a miss. Never copy test messages here.",
+  "outage": ["the EHR is down for everyone on our unit", "nobody can get into the system", "the whole department lost the network", "all the computers on the floor stopped working", "the health record system is unavailable for the entire hospital", "none of us can open charts", "the system crashed for the whole team"],
+  "login": ["I can't log in to the EHR", "my account is locked", "I forgot my password", "my password expired", "it says invalid username or password", "I keep getting locked out of my computer"],
+  "mfa": ["I got a new phone and need the authenticator", "my MFA app isn't working", "I'm not getting the approval prompt", "I lost my phone with the authenticator on it"],
+  "printer": ["the printer is jammed", "my printer won't print", "labels are printing crooked", "wristbands aren't coming out", "the printer says out of toner", "print jobs are stuck"],
+  "network": ["the wifi keeps dropping", "no internet on my laptop", "I can't connect to the wireless", "the network is really slow in my room", "how do I get on the guest wifi"],
+  "vpn": ["I can't connect from home", "remote access isn't working", "the VPN says authentication failed", "VPN keeps disconnecting"],
+  "computer": ["my computer is frozen", "the workstation on wheels won't turn on", "my screen is black", "the mouse and keyboard stopped working", "my laptop is super slow", "the tablet won't charge"],
+  "badge": ["my badge won't tap in", "badge login isn't working", "my badge is cracked"],
+  "kiosk": ["the check-in kiosk is frozen", "patients can't use the kiosk", "kiosks at the front desk are down"],
+  "software": ["can you install a program for me", "I need new software on my computer", "please add an app to my workstation"],
+  "access": ["I need access to a module", "I changed roles and can't see the right screens", "I don't have permission to open this", "give me access to the shared folder"],
+  "security": ["I clicked a link in a weird email", "I think I got phished", "I got an MFA prompt I didn't start", "someone stole my laptop"],
+  "patient_portal": ["I can't get into MySunrise", "the patient app keeps crashing", "I'm locked out of my patient account", "my portal verification code never comes"],
+  "telehealth": ["my video visit won't start", "the doctor can't hear me", "camera not working for my virtual appointment"],
+  "ticket": ["still not working, create a ticket", "the steps didn't help, I need support", "open a ticket for me", "what's the status of my ticket", "show me the open tickets"],
+  "human": ["let me talk to a person", "I want to call someone in IT", "get me a real technician"],
+  "medical": ["what dose should I give", "is this rash serious", "what does this lab value mean", "my patient has a fever what should I do"]
+}
