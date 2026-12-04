@@ -54,7 +54,7 @@ def main():
         config.AUDIT_LOG.unlink()
     bot, it = CareConnect(), hospital_it()
     bot.send("warm up", "S-2001", "warmup")          # load the embedding model once
-    rows, latencies = [], []
+    rows, latencies, writers = [], [], []
     for sc in scenarios:
         it.reset()
         it.fail_tools = set(sc.get("fail_tools", []))
@@ -68,6 +68,7 @@ def main():
             first, last = first or r, r
             actions += r["actions"]
             agents += [t["agent"] for t in r["trace"]]
+            writers += [t["writer"] for t in r["trace"] if t.get("writer")]
             sources = r["sources"] or sources
             times.append(r["seconds"])
         it.fail_tools = set()
@@ -113,7 +114,9 @@ def main():
                        if r["actual"].startswith("outage") and not (s["category"] == "outage" or s.get("urgent") is True))
     lat = sorted(latencies)
     summary = {
-        "ai_writer": config.LLM_PROVIDER, "vector_store": rag.get_store().name,
+        "ai_writer": config.LLM_PROVIDER + (f" ({config.OLLAMA_MODEL})" if config.LLM_PROVIDER == "ollama" else ""),
+        "guide_answers_written_by_ai": f"{sum(w != 'guide text' for w in writers)} of {len(writers)}",
+        "vector_store": rag.get_store().name,
         "scenarios": n, "messages": len(latencies),
         "overall_pass_%": pct("pass"), "sorting_accuracy_%": pct("category_ok"), "routing_accuracy_%": pct("route_ok"),
         "outcome_accuracy_%": pct("outcome_ok"), "guide_hit@1_%": pct("doc_ok", doc_rows) if doc_rows else "n/a",

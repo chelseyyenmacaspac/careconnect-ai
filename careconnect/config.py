@@ -30,10 +30,14 @@ def _load_env() -> None:
 _load_env()
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "none").lower()
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")  # small enough for a CPU-only Codespace
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+# If the AI writer takes longer than this (seconds), the user gets the guide steps instead.
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "20"))
+# After a failure or timeout, skip the AI writer for this long so the chat never hangs twice in a row.
+LLM_PAUSE_SECONDS = float(os.getenv("LLM_PAUSE_SECONDS", "120"))
 
 # Knowledge agent: below this similarity there is "no match" (no guessing).
 MIN_GUIDE_SCORE = float(os.getenv("MIN_GUIDE_SCORE", "0.30"))
