@@ -27,7 +27,7 @@ USERS = {
 }
 QUICK = {
     "S-2001": ["I can't log in to the EHR", "Staff wifi keeps dropping", "The WOW in room 412 won't turn on"],
-    "S-2002": ["My label printer is not working", "Still not working. Create a ticket.", "Printer is out of toner"],
+    "S-2002": ["My label printer is not working", "My computer is really slow", "Printer is out of toner"],
     "S-2003": ["Show me the open tickets", "Show open P1 tickets", "What's the status of IT-1002?"],
     "S-2004": ["VPN says authentication failed", "I got a new phone and need MFA again", "I got an MFA prompt I didn't start"],
     "S-2005": ["All the check-in kiosks are down", "Front desk printer has a paper jam", "Install a program on my computer"],
@@ -44,6 +44,9 @@ with st.sidebar:
     st.markdown("### CareConnect AI\nHospital IT help, in plain words.")
     who = st.selectbox("Signed in as (demo users)", list(USERS))
     user = USERS[who]
+    if st.session_state.get("last_user") != user:   # switching users starts a fresh chat
+        st.session_state.last_user = user
+        st.session_state.chat, st.session_state.msgs = CareConnect.new_chat(), []
     show_trace = st.toggle("Show how it decided (demo)", value=True)
     if st.button("New chat"):
         st.session_state.chat, st.session_state.msgs = CareConnect.new_chat(), []
