@@ -36,8 +36,9 @@ QUICK = {
 
 st.set_page_config(page_title="CareConnect AI", page_icon="🏥", layout="centered")
 if "bot" not in st.session_state:
-    st.session_state.bot, st.session_state.chat, st.session_state.msgs = CareConnect(), CareConnect.new_chat(), []
-    llm.warm_up()   # load the Ollama model once, so the first real answer isn't the slow one
+    with st.spinner("Starting CareConnect. The first visit after a restart can take about a minute..."):
+        st.session_state.bot, st.session_state.chat, st.session_state.msgs = CareConnect(), CareConnect.new_chat(), []
+        llm.warm_up()   # load the Ollama model once, so the first real answer isn't the slow one
 
 with st.sidebar:
     st.markdown("### CareConnect AI\nHospital IT help, in plain words.")

@@ -4,7 +4,8 @@ chromadb>=1.0        # vector database; includes the MiniLM sentence embedding m
 numpy>=1.26
 requests>=2.31.0
 streamlit>=1.40      # chat screen
+pysqlite3-binary; sys_platform == "linux"   # newer SQLite for ChromaDB on Streamlit Cloud
 
 # Optional AI writer (pick one in .env; leave LLM_PROVIDER=none to skip):
-#   ollama  -> free and local: install Ollama, then `ollama pull llama3.1` (no pip package needed)
+#   ollama  -> free and local: install Ollama, then `ollama pull qwen2.5:1.5b` (see README) (no pip package needed)
 #   gemini  -> needs GEMINI_API_KEY (no pip package needed; uses plain HTTPS)
