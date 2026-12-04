@@ -89,10 +89,10 @@ class ChromaStore:
         self.chunks = {c.id: c for c in chunks}
         client = chromadb.PersistentClient(path=str(config.ROOT / ".chroma"))
         self.col = client.get_or_create_collection("careconnect_it_guide", metadata={"hnsw:space": "cosine"})
-        if self.col.count() != len(chunks):  # (re)index when the KB changes
-            existing = self.col.get()["ids"]
-            if existing:
-                self.col.delete(ids=existing)
+        stored = self.col.get(include=["documents"])
+        if dict(zip(stored["ids"], stored["documents"])) != {c.id: c.text for c in chunks}:  # (re)index when any guide text changes
+            if stored["ids"]:
+                self.col.delete(ids=stored["ids"])
             self.col.add(
                 ids=[c.id for c in chunks],
                 documents=[c.text for c in chunks],
