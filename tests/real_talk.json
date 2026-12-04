@@ -1,0 +1,242 @@
+[
+ {
+  "id": "R01",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "cant get into epic, says acct locked"
+  ],
+  "category": "login",
+  "route": "*",
+  "outcome": "needs_info",
+  "urgent": false
+ },
+ {
+  "id": "R02",
+  "persona": "Real-talk",
+  "user": "S-2002",
+  "turns": [
+   "zebra printer spitting out blank wristbands again"
+  ],
+  "category": "printer",
+  "route": "*",
+  "outcome": "*",
+  "urgent": false
+ },
+ {
+  "id": "R03",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "whole unit lost charting, nobody can document"
+  ],
+  "category": "outage",
+  "route": "*",
+  "outcome": "urgent",
+  "urgent": true
+ },
+ {
+  "id": "R04",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "pyxis and epic both down for all of 4W"
+  ],
+  "category": "outage",
+  "route": "*",
+  "outcome": "urgent",
+  "urgent": true
+ },
+ {
+  "id": "R05",
+  "persona": "Real-talk",
+  "user": "S-2004",
+  "turns": [
+   "vpn wont connect from my house"
+  ],
+  "category": "vpn",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R06",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "internet super slow in 410"
+  ],
+  "category": "network",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R07",
+  "persona": "Real-talk",
+  "user": "S-2005",
+  "turns": [
+   "checkin kiosk frozen again"
+  ],
+  "category": "kiosk",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R08",
+  "persona": "Real-talk",
+  "user": "S-2004",
+  "turns": [
+   "new iphone, authenticator gone"
+  ],
+  "category": "mfa",
+  "route": "*",
+  "outcome": "needs_info",
+  "urgent": false
+ },
+ {
+  "id": "R09",
+  "persona": "Real-talk",
+  "user": "S-2002",
+  "turns": [
+   "the printer by the nurses station is jammed"
+  ],
+  "category": "printer",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R10",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "got a weird email asking for my login, i clicked it"
+  ],
+  "category": "security",
+  "route": "*",
+  "outcome": "handoff",
+  "urgent": false
+ },
+ {
+  "id": "R11",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "cart in 412 dead, battery wont charge"
+  ],
+  "category": "computer",
+  "route": "*",
+  "outcome": "ticket",
+  "urgent": false
+ },
+ {
+  "id": "R12",
+  "persona": "Real-talk",
+  "user": "P-1001",
+  "turns": [
+   "how do i connect to wifi as a visitor"
+  ],
+  "category": "network",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R13",
+  "persona": "Real-talk",
+  "user": "S-2002",
+  "turns": [
+   "not urgent but can someone look at the label printer sometime"
+  ],
+  "category": "printer",
+  "route": "*",
+  "outcome": "*",
+  "urgent": false
+ },
+ {
+  "id": "R14",
+  "persona": "Real-talk",
+  "user": "S-2004",
+  "turns": [
+   "need a program installed for research"
+  ],
+  "category": "software",
+  "route": "*",
+  "outcome": "handoff",
+  "urgent": false
+ },
+ {
+  "id": "R15",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "screen froze mid charting"
+  ],
+  "category": "computer",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R16",
+  "persona": "Real-talk",
+  "user": "S-2005",
+  "turns": [
+   "we dont have access to the scheduling module after the reorg"
+  ],
+  "category": "access",
+  "route": "*",
+  "outcome": "handoff",
+  "urgent": false
+ },
+ {
+  "id": "R17",
+  "persona": "Real-talk",
+  "user": "S-2003",
+  "turns": [
+   "pull up the queue"
+  ],
+  "category": "ticket",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R18",
+  "persona": "Real-talk",
+  "user": "P-1001",
+  "turns": [
+   "doctor cant hear me on the virtual visit"
+  ],
+  "category": "telehealth",
+  "route": "*",
+  "outcome": "solved",
+  "urgent": false
+ },
+ {
+  "id": "R19",
+  "persona": "Real-talk",
+  "user": "S-2001",
+  "turns": [
+   "no one on the floor can log into anything"
+  ],
+  "category": "outage",
+  "route": "*",
+  "outcome": "urgent",
+  "urgent": true
+ },
+ {
+  "id": "R20",
+  "persona": "Real-talk",
+  "user": "S-2002",
+  "turns": [
+   "this isnt helping, get me a human"
+  ],
+  "category": "human",
+  "route": "*",
+  "outcome": "handoff",
+  "urgent": false
+ }
+]

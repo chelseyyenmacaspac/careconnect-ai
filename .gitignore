@@ -1,4 +1,10 @@
-__pycache__/
-chroma_db/
 .env
 .streamlit/secrets.toml
+__pycache__/
+*.pyc
+.chroma/
+logs/
+.venv/
+venv/
+.DS_Store
+tests/feedback.csv

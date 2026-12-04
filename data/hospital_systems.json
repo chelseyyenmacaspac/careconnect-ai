@@ -1,0 +1,143 @@
+{
+  "_note": "ALL DATA IS SYNTHETIC. Invented people, devices, and tickets for a class project.",
+  "users": {
+    "S-2001": {
+      "name": "Maria Lopez, RN",
+      "role": "nurse",
+      "unit": "4 West",
+      "employee_id": "E55120",
+      "ehr_status": "locked",
+      "mfa_phone": "registered"
+    },
+    "S-2002": {
+      "name": "Jordan Kim",
+      "role": "unit_clerk",
+      "unit": "4 West",
+      "employee_id": "E55188",
+      "ehr_status": "active",
+      "mfa_phone": "registered"
+    },
+    "S-2003": {
+      "name": "Priya Shah",
+      "role": "it_analyst",
+      "unit": "IT Help Desk",
+      "employee_id": "E40011",
+      "ehr_status": "active",
+      "mfa_phone": "registered"
+    },
+    "S-2004": {
+      "name": "Dr. Avery Chen",
+      "role": "physician",
+      "unit": "Hospital Medicine (remote on-call)",
+      "employee_id": "E50077",
+      "ehr_status": "active",
+      "mfa_phone": "old phone"
+    },
+    "S-2005": {
+      "name": "Riley Nguyen",
+      "role": "front_desk",
+      "unit": "Northside Clinic",
+      "employee_id": "E55201",
+      "ehr_status": "active",
+      "mfa_phone": "registered"
+    },
+    "P-1001": {
+      "name": "Sam Rivera",
+      "role": "patient",
+      "dob": "1990-04-12",
+      "phone_last4": "4821",
+      "portal_status": "locked"
+    }
+  },
+  "printers": {
+    "4W-LBL-02": {
+      "unit": "4 West",
+      "type": "label/wristband",
+      "status": "online",
+      "queue": 14,
+      "stuck": true
+    },
+    "4W-MFP-01": {
+      "unit": "4 West",
+      "type": "multifunction",
+      "status": "online",
+      "queue": 0,
+      "stuck": false
+    },
+    "NS-FD-01": {
+      "unit": "Northside Clinic",
+      "type": "front desk",
+      "status": "paper jam",
+      "queue": 3,
+      "stuck": false
+    }
+  },
+  "system_status": {
+    "ehr": "operational",
+    "staff_wifi": "degraded - access point down near 4 West rooms 410-418",
+    "guest_wifi": "operational",
+    "vpn": "operational",
+    "mfa": "operational",
+    "check_in_kiosks": "outage - Northside Clinic kiosks offline since 07:45",
+    "patient_portal": "operational",
+    "telehealth_video": "operational"
+  },
+  "tickets": [
+    {
+      "id": "IT-1001",
+      "category": "printer",
+      "priority": "P3",
+      "status": "open",
+      "queue": "IT Help Desk",
+      "summary": "Label printer 4W-LBL-02 misfeeds wristbands",
+      "requester": "S-2002"
+    },
+    {
+      "id": "IT-1002",
+      "category": "network",
+      "priority": "P2",
+      "status": "in progress",
+      "queue": "Network Team",
+      "summary": "Weak WiFi near 4 West rooms 410-418",
+      "requester": "S-2001"
+    },
+    {
+      "id": "IT-1003",
+      "category": "computer",
+      "priority": "P3",
+      "status": "open",
+      "queue": "IT Help Desk",
+      "summary": "Workstation SH-4471 very slow after update",
+      "requester": "S-2005"
+    }
+  ],
+  "device_logs": {
+    "4W-LBL-02": [
+      "07:02 WARN label sensor misread",
+      "07:15 ERROR job 5512 stalled: media out of alignment",
+      "07:16 ERROR job 5513 waiting",
+      "07:31 ERROR job 5514 waiting",
+      "07:40 WARN queue length 14",
+      "07:41 INFO printer online"
+    ],
+    "NS-FD-01": [
+      "08:05 ERROR paper jam tray 2",
+      "08:06 INFO user opened door B",
+      "08:09 ERROR paper jam tray 2"
+    ],
+    "SH-4471": [
+      "06:58 INFO windows update installed",
+      "07:10 WARN disk 96% full",
+      "07:12 WARN high memory: browser 3.1 GB",
+      "07:30 WARN disk 97% full"
+    ],
+    "WOW-412": [
+      "05:40 WARN battery 8%",
+      "05:52 ERROR battery critical, shutting down"
+    ],
+    "4W-AP-07": [
+      "06:10 ERROR access point not responding",
+      "06:11 INFO failover to 4W-AP-06 (weak signal rooms 410-418)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  // VS Code reads this file. Open Copilot Chat in Agent mode, then Start both servers.
+  "servers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "careconnect": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/mcp_server.py", "--stdio", "--caller", "S-2003"]
+    }
+  }
+}

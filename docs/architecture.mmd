@@ -1,0 +1,14 @@
+flowchart LR
+    U[Staff or patient<br/>Streamlit chat] --> I[Intake Agent<br/>hide private info, sort by meaning,<br/>spot outages and emergencies]
+    I -->|how-to question| K[Knowledge Agent<br/>RAG: IT guide in ChromaDB]
+    I -->|fixable problem| W[Workflow Agent<br/>status, logs, unlock, printer queue,<br/>asks YES before any change]
+    I -->|outage, security, access, human| E[Escalation Agent<br/>right queue + priority ticket]
+    W --> K
+    W -->|tool failed or not verified| E
+    K -->|no good match| E
+    E --> F[Final check + audit log]
+    K --> F
+    W --> F
+    F --> U
+    W <--> T[(Hospital IT systems<br/>synthetic JSON)]
+    M[VS Code / Copilot<br/>MCP client] <--> S[CareConnect MCP server] <--> T

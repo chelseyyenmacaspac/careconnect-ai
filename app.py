@@ -1,311 +1,103 @@
+"""CareConnect AI chat screen (Streamlit).
 
-import os
-import streamlit as st
-from typing import TypedDict
-from uuid import uuid4
-from langgraph.graph import StateGraph, START, END
-from google import genai
+  streamlit run app.py
 
-from rag import search_knowledge
-from mcp_client import create_mcp_ticket
-
-
-# Read the Gemini key from the terminal or from .streamlit/secrets.toml
-def get_api_key():
-    key = os.environ.get("GEMINI_API_KEY")
-    if key:
-        return key
-    try:
-        return st.secrets["GEMINI_API_KEY"]
-    except Exception:
-        return None
-
-
-# Shared information between agents
-class SupportState(TypedDict):
-    question: str
-    issue_type: str
-    urgent: bool
-    response: str
-    ticket: str
-
-
-# Agent 1: Identify the IT problem
-def intake_agent(state):
-    question = state["question"].lower()
-
-    urgent_words = [
-        "urgent", "emergency", "immediately",
-        "multiple nurses", "entire unit",
-        "hospital-wide", "patient care",
-        "all workstations", "system down",
-        "system is down", "ehr down",
-        "cannot access patient charts",
-        "outage", "critical", "patients at risk"
-    ]
-
-    urgent = any(word in question for word in urgent_words)
-
-    if any(word in question for word in [
-        "ehr", "electronic health record",
-        "patient chart", "login", "password"
-    ]):
-        issue = "EHR Problem"
-
-    elif any(word in question for word in [
-        "printer", "printing", "print"
-    ]):
-        issue = "Printer Problem"
-
-    elif any(word in question for word in [
-        "wifi", "wi-fi", "internet", "network"
-    ]):
-        issue = "Network Problem"
-
-    elif any(word in question for word in [
-        "computer", "workstation", "laptop"
-    ]):
-        issue = "Computer Problem"
-
-    else:
-        issue = "Other"
-
-    return {
-        "issue_type": issue,
-        "urgent": urgent
-    }
-
-
-# Agent 2: Search ChromaDB and generate an AI answer
-def knowledge_agent(state):
-    question = state["question"]
-
-    # Retrieve relevant instructions from ChromaDB
-    context = search_knowledge(question)
-
-    try:
-        api_key = get_api_key()
-
-        if not api_key:
-            raise ValueError("GEMINI_API_KEY is missing")
-
-        client = genai.Client(api_key=api_key)
-
-        prompt = f"""
-You are CareConnect AI, a hospital IT support assistant.
-
-Answer the question using only the IT guide below.
-
-Rules:
-- Give simple, clear troubleshooting steps.
-- Do not invent instructions or hospital policies.
-- Never request patient names or medical information.
-- If the guide does not answer the question, recommend IT support.
-- Do not claim a real ticket was created.
-- Keep your response short and professional.
-
-IT Guide:
-{context}
-
-User Question:
-{question}
+Built from the v1 "what's next" wireframe: answer cards with a source label, Yes/No "Did this help?",
+a "Create a ticket" button, an always-visible "Report an outage" button, a bold privacy banner,
+plus a Yes/No card before any automatic fix.
 """
+import csv
+import time
+from pathlib import Path
 
-        result = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt
-        )
+import streamlit as st
 
-        state["response"] = (
-            result.text or "Please contact IT support."
-        )
+from careconnect import config
+from careconnect.graph import CareConnect
+from careconnect.tools import hospital_it
 
-    except Exception as e:
-        print(
-            "GEMINI ERROR:",
-            type(e).__name__,
-            str(e),
-            flush=True
-        )
+FEEDBACK = Path(__file__).parent / "tests" / "feedback.csv"
+USERS = {
+    "Maria Lopez, RN (nurse, 4 West)": "S-2001",
+    "Jordan Kim (unit clerk, 4 West)": "S-2002",
+    "Priya Shah (IT analyst)": "S-2003",
+    "Dr. Avery Chen (physician, remote)": "S-2004",
+    "Riley Nguyen (front desk)": "S-2005",
+    "Sam Rivera (patient)": "P-1001",
+}
+QUICK = {
+    "S-2001": ["I can't log in to the EHR", "Staff wifi keeps dropping", "The WOW in room 412 won't turn on"],
+    "S-2002": ["My label printer is not working", "Still not working. Create a ticket.", "Printer is out of toner"],
+    "S-2003": ["Show me the open tickets", "Show open P1 tickets", "What's the status of IT-1002?"],
+    "S-2004": ["VPN says authentication failed", "I got a new phone and need MFA again", "I got an MFA prompt I didn't start"],
+    "S-2005": ["All the check-in kiosks are down", "Front desk printer has a paper jam", "Install a program on my computer"],
+    "P-1001": ["I'm locked out of MySunrise", "How do I get on the guest wifi?", "My video visit camera isn't working"],
+}
 
-        state["response"] = (
-            "AI-generated guidance is currently unavailable.\n\n"
-            "Here are the instructions from the IT guide:\n\n"
-            f"{context}"
-        )
+st.set_page_config(page_title="CareConnect AI", page_icon="🏥", layout="centered")
+if "bot" not in st.session_state:
+    st.session_state.bot, st.session_state.chat, st.session_state.msgs = CareConnect(), CareConnect.new_chat(), []
 
-    return state
+with st.sidebar:
+    st.markdown("### CareConnect AI\nHospital IT help, in plain words.")
+    who = st.selectbox("Signed in as (demo users)", list(USERS))
+    user = USERS[who]
+    show_trace = st.toggle("Show how it decided (demo)", value=True)
+    if st.button("New chat"):
+        st.session_state.chat, st.session_state.msgs = CareConnect.new_chat(), []
+    if st.button("Reset demo data"):
+        hospital_it().reset()
+    st.caption(f"AI writer: {config.LLM_PROVIDER} (none = answers come straight from the IT guide)")
 
-
-# Agent 3: Create demo support tickets through MCP
-def workflow_agent(state):
-    question = state["question"].lower()
-
-    ticket_words = [
-        "ticket", "still not working",
-        "didn't work", "cannot fix",
-        "not resolved", "need support",
-        "create a ticket"
-    ]
-
-    if not any(word in question for word in ticket_words):
-        return {"ticket": ""}
-
-    try:
-        # Call the MCP server through the MCP client
-        result = create_mcp_ticket(
-            state["issue_type"],
-            state["question"]
-        )
-
-        ticket = result["ticket_id"]
-
-        return {
-            "ticket": ticket,
-            "response": (
-                state["response"]
-                + "\n\n---\n\n"
-                + f"**MCP Support Ticket:** {ticket}\n\n"
-                + f"**Issue Type:** {state['issue_type']}\n\n"
-                + "**Status:** Demo ticket created through MCP\n\n"
-                + "This is a sample ticket only. "
-                + "No real IT request has been submitted."
-            )
-        }
-
-    except Exception as e:
-        print(
-            "MCP ERROR:",
-            type(e).__name__,
-            str(e),
-            flush=True
-        )
-
-        return {
-            "ticket": "",
-            "response": (
-                state["response"]
-                + "\n\nThe demo ticket tool is currently unavailable. "
-                + "No ticket was created."
-            )
-        }
+st.error("**Demo system. Do not type patient information** (names, record numbers, dates of birth of patients).", icon="🔒")
+st.title("How can I help with your IT problem today?")
 
 
-# Agent 4: Escalate urgent IT problems
-def escalation_agent(state):
-    ticket = "URG-" + uuid4().hex[:8].upper()
-
-    return {
-        "ticket": ticket,
-        "response": (
-            "🚨 **URGENT IT ISSUE**\n\n"
-            f"**Issue Type:** {state['issue_type']}\n\n"
-            f"**Demo Escalation Ticket:** {ticket}\n\n"
-            "**Priority:** Critical\n\n"
-            "This issue may affect hospital operations "
-            "or patient care.\n\n"
-            "Contact your hospital's emergency IT "
-            "support team immediately and follow "
-            "the hospital's downtime procedures.\n\n"
-            "This is a demonstration only. "
-            "No real alert or ticket has been sent."
-        )
-    }
+def send(text: str) -> None:
+    st.session_state.msgs.append({"role": "user", "text": text})
+    r = st.session_state.bot.send(text, user, st.session_state.chat)
+    st.session_state.msgs.append({"role": "assistant", "text": r["reply"], "r": r})
 
 
-# Decide which agent handles the request
-def route_request(state):
-    if state["urgent"]:
-        return "Escalation Agent"
+c1, c2 = st.columns([3, 2])
+with c2:
+    if st.button("🚨 Report an outage", type="primary", use_container_width=True,
+                 help="Use this when a system is down for more than one person"):
+        send("Outage: a core system is down for everyone on my unit")
+with c1:
+    cols = st.columns(3)
+    for i, q in enumerate(QUICK[user]):
+        if cols[i].button(q, key=f"q{i}", use_container_width=True):
+            send(q)
 
-    return "Knowledge Agent"
+for n, m in enumerate(st.session_state.msgs):
+    with st.chat_message(m["role"], avatar="🚨" if m.get("r", {}).get("outcome") == "urgent" else None):
+        st.markdown(m["text"])
+        r = m.get("r")
+        if not r:
+            continue
+        if show_trace:
+            st.caption(f"{r['category']} (by {r['how']}, {r['confidence']}) · "
+                       f"{' → '.join(t['agent'] for t in r['trace'])} · tools: "
+                       f"{', '.join(a['tool'] for a in r['actions']) or 'none'} · {r['seconds']} s")
+        last = n == len(st.session_state.msgs) - 1
+        if last and r["approval"]:
+            y, no, _ = st.columns([1, 1, 4])
+            if y.button("Yes", type="primary"):
+                send("yes"); st.rerun()
+            if no.button("No"):
+                send("no"); st.rerun()
+        elif last and r["outcome"] in {"solved", "no_match"}:
+            st.write("Did this help?")
+            y, no, _ = st.columns([1, 2, 3])
+            if y.button("Yes 👍"):
+                FEEDBACK.parent.mkdir(exist_ok=True)
+                with open(FEEDBACK, "a", newline="") as f:
+                    csv.writer(f).writerow([time.strftime("%Y-%m-%d %H:%M"), user, r["category"], "helpful"])
+                st.success("Great, glad it's fixed.")
+            if no.button("No, create a ticket"):
+                send("Still not working. Create a ticket."); st.rerun()
 
-
-# Build the LangGraph workflow
-graph = StateGraph(SupportState)
-
-graph.add_node("Intake Agent", intake_agent)
-graph.add_node("Knowledge Agent", knowledge_agent)
-graph.add_node("Workflow Agent", workflow_agent)
-graph.add_node("Escalation Agent", escalation_agent)
-
-graph.add_edge(START, "Intake Agent")
-
-graph.add_conditional_edges(
-    "Intake Agent",
-    route_request,
-    {
-        "Knowledge Agent": "Knowledge Agent",
-        "Escalation Agent": "Escalation Agent"
-    }
-)
-
-graph.add_edge("Knowledge Agent", "Workflow Agent")
-graph.add_edge("Workflow Agent", END)
-graph.add_edge("Escalation Agent", END)
-
-app_graph = graph.compile()
-
-
-# Streamlit chatbot interface
-st.set_page_config(
-    page_title="CareConnect AI",
-    page_icon="🏥"
-)
-
-st.title("🏥 CareConnect AI")
-st.subheader("Hospital IT Support Assistant")
-
-st.caption(
-    "Demo system — do not enter patient information."
-)
-
-st.write(
-    "How can I help you with your IT problem today?"
-)
-
-
-# Store chat history
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-
-# Display previous messages
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.write(message["content"])
-
-
-# Chat input
-question = st.chat_input(
-    "Describe your IT problem..."
-)
-
-if question:
-    st.session_state.messages.append({
-        "role": "user",
-        "content": question
-    })
-
-    with st.chat_message("user"):
-        st.write(question)
-
-    # Run the four-agent workflow
-    with st.spinner("Checking IT support instructions..."):
-        result = app_graph.invoke({
-            "question": question,
-            "issue_type": "",
-            "urgent": False,
-            "response": "",
-            "ticket": ""
-        })
-
-    answer = result["response"]
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": answer
-    })
-
-    with st.chat_message("assistant"):
-        st.write(answer)
+if prompt := st.chat_input("Describe your IT problem…"):
+    send(prompt)
+    st.rerun()

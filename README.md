@@ -1,54 +1,113 @@
+# CareConnect AI v2: IT support chatbot for hospital staff
 
-# CareConnect AI
-Hospital IT Support Assistant
+BUS118S Capstone, Group 5. A multi-agent IT help desk for a fictional hospital network ("Sunrise Health Network").
+Nurses, unit clerks, doctors, front desk staff, IT analysts and patients type an IT problem in plain words.
+Four agents work together to fix it, explain it from the IT guide, or open the right ticket.
 
-## Project Overview
-CareConnect AI is a chatbot designed to help hospital staff with common IT problems. It provides basic troubleshooting instructions, identifies urgent issues, and creates sample IT support tickets.
+> All people, IDs, devices and tickets are made up. Never type real patient or staff information.
 
-## Problem
-Hospital staff rely on computers, printers, networks, and electronic health record (EHR) systems every day. When these systems stop working, staff may have trouble completing their tasks or accessing important information.
+## What changed from v1
 
-## How It Works
-CareConnect AI uses Python, Streamlit, and LangGraph to organize four agents:
+| v1 problem | v2 fix |
+|---|---|
+| The API key didn't work | The bot now runs with **no key at all** (answers come straight from the IT guide). The key is read from `.env` or `.streamlit/secrets.toml`, and `python check_llm.py` says in plain words why a key fails. |
+| Sorted by keywords only (77%), missed 2 of 7 outages | Sorting by meaning (embeddings) plus outage rules: 100% on 46 scenarios and 20 unseen messages, every outage caught, 0 false alarms |
+| Few user scenarios | 66 tests across 6 user types plus safety cases |
+| No system design or UX design | Diagram below, wireframe in the project doc, new UX in `app.py` |
 
-1. Intake Agent - Identifies the IT problem and checks if it is urgent.
-2. Knowledge Agent - Provides troubleshooting steps.
-3. Workflow Agent - Creates sample IT support tickets.
-4. Escalation Agent - Handles urgent problems and recommends contacting emergency IT support.
+## Run it (5 minutes)
 
-## Features
-- IT problem identification
-- Troubleshooting instructions
-- Urgent issue detection
-- Demo support ticket creation
-- Chat conversation history
-
-## Technologies
-- Python
-- Streamlit
-- LangGraph
-
-## How to Run
-Install the required packages:
-
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+streamlit run app.py          # the chatbot (pick a user in the sidebar)
+```
 
-Add your Gemini API key. Create a file at `.streamlit/secrets.toml` with this line:
+Other ways to use it:
 
-GEMINI_API_KEY = "your-key-here"
+```bash
+python cli.py --user S-2001         # chat in the terminal
+python tests/run_tests.py           # 46 user scenarios -> tests/results_scenarios.md
+python tests/run_tests.py real_talk # 20 messy, unseen messages -> tests/results_real_talk.md
+python mcp_client.py                # MCP demo: list tools, search guide, check printer, list tickets
+python check_llm.py                 # optional: test your Gemini key or Ollama
+```
 
-(This file is in .gitignore, so the key is never uploaded. You can also run `export GEMINI_API_KEY="your-key-here"` in the terminal instead.)
+**Optional AI writer.** Copy `.env.example` to `.env` and set `LLM_PROVIDER=gemini` with `GEMINI_API_KEY=...`
+(or `LLM_PROVIDER=ollama`). Without it, everything still works. Never commit `.env`.
 
-Start the chatbot:
+## Demo users
 
-python -m streamlit run app.py
+| ID | Who | Good things to try |
+|---|---|---|
+| S-2001 | Maria Lopez, RN, 4 West | "I can't log in to the EHR" (employee ID E55120), "Epic is down on the whole floor" |
+| S-2002 | Jordan Kim, unit clerk | "The wristband printer is jammed", then "Still not working, create a ticket" |
+| S-2003 | Priya Shah, IT analyst | "Show me the open tickets" |
+| S-2004 | Dr. Avery Chen, remote | "I got a new phone and MFA stopped working" |
+| S-2005 | Riley Nguyen, front desk | "The check-in kiosk is frozen" |
+| P-1001 | Sam Rivera, patient | "I'm locked out of the patient portal" (DOB 04/12/1990, last 4 of phone 4821) |
 
-## Limitations
-This is a rule-based demonstration. It does not use a generative AI model or connect to real hospital IT systems.
+## System design
 
-No real support tickets or emergency alerts are sent.
+```mermaid
+flowchart LR
+    U[Staff or patient<br/>Streamlit chat] --> I[Intake Agent<br/>hide private info, sort by meaning,<br/>spot outages and emergencies]
+    I -->|how-to question| K[Knowledge Agent<br/>RAG: IT guide in ChromaDB]
+    I -->|fixable problem| W[Workflow Agent<br/>status, logs, unlock, printer queue,<br/>asks YES before any change]
+    I -->|outage, security, access, human| E[Escalation Agent<br/>right queue + priority ticket]
+    W --> K
+    W -->|tool failed or not verified| E
+    K -->|no good match| E
+    E --> F[Final check + audit log]
+    K --> F
+    W --> F
+    F --> U
+    W <--> T[(Hospital IT systems<br/>synthetic JSON)]
+    M[VS Code / Copilot<br/>MCP client] <--> S[CareConnect MCP server] <--> T
+```
 
-Do not enter patient information.
+Built with **LangGraph** (StateGraph, memory per chat, pause-for-yes approvals), **ChromaDB** with
+all-MiniLM-L6-v2 embeddings, **Streamlit** UI, and an **MCP** server (`mcp_server.py`).
+VS Code connects to both the GitHub MCP server and ours through `.vscode/mcp.json`.
 
-## Project Goal
-The goal is to demonstrate how a multi-agent workflow can help organize hospital IT support requests and direct urgent problems to the appropriate support team.
+## Folder map
+
+```
+app.py                 chat UI (persona picker, outage button, yes/no approvals, "Did this help?")
+careconnect/agents.py  the 4 agents (Intake, Knowledge, Workflow, Escalation)
+careconnect/graph.py   LangGraph wiring
+careconnect/rag.py     IT guide -> chunks -> embeddings -> ChromaDB search
+careconnect/tools.py   synthetic hospital IT systems (status, printers, logs, tickets)
+careconnect/safety.py  privacy redaction, prompt-injection check, outage + emergency rules
+mcp_server.py          MCP server (7 tools) ; mcp_client.py shows it working
+data/it_guide/         7 IT guides (the knowledge base)
+tests/                 66 test scenarios + test runner + results
+```
+
+## Rubric checklist
+
+| # | Rubric item | Where it is |
+|---|---|---|
+| 1 | Problem and use case | Project doc §1–2, this README |
+| 2 | Product ownership | Project doc §3 (users, KPIs, backlog, roadmap) |
+| 3 | Agent architecture | `careconnect/agents.py`, `graph.py`, diagram above |
+| 4 | RAG | `careconnect/rag.py`, `data/it_guide/`, every answer cites its source |
+| 5 | Workflow automation (tickets, log analysis) | `do_printer`, `do_computer`, `do_network`, `do_ticket` in `agents.py`; grouped outage tickets |
+| 6 | UX and wireframes | `app.py`, project doc §8 |
+| 7 | Technical build + MCP | LangGraph app, `mcp_server.py`, `mcp_client.py`, `.vscode/mcp.json` |
+| 8 | Testing (accuracy, speed, satisfaction) | `tests/run_tests.py`, `tests/results_*.md` |
+| 9 | Presentation | Slide deck + 2-minute demo script |
+| 10 | Vendor research | Project doc §11 (ServiceNow, Glean) |
+
+## Update the existing GitHub repo
+
+From inside your local copy of `careconnect-ai`:
+
+```bash
+git checkout -b v2
+# copy everything from this folder over your repo folder (keep your .git folder)
+git add -A
+git status            # make sure .env is NOT listed
+git commit -m "CareConnect AI v2: 4 agents, RAG, MCP, 66 tests"
+git push -u origin v2  # then open a pull request on GitHub and merge it into main
+```
