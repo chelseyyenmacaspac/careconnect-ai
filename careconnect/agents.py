@@ -182,12 +182,12 @@ def knowledge(state: ChatState) -> ChatState:
     answer, note = None, ""
     if llm.available():
         answer = llm.chat(WRITER_RULES, f"GUIDE ({top.doc} - {top.section}):\n{top.text}\n\nQUESTION: {query}")
-        if answer and "NO_MATCH" in answer:
-            answer = None
+        if answer and ("NO_MATCH" in answer or not llm.grounded(answer, top.text)):
+            answer = None   # off-topic or a made-up number: show the guide's own steps instead
         if not answer:
             note = "_AI-written guidance is unavailable right now. Here are the steps from the IT guide:_\n"
     text = answer.strip() if answer else "\n".join(body)
-    trace["writer"] = config.LLM_PROVIDER if answer else "guide text"
+    trace["writer"] = f"{config.LLM_PROVIDER} ({llm.last_ms / 1000:.1f} s)" if answer else "guide text"
     trace["ms"] = round((time.perf_counter() - t0) * 1000, 1)
     return {"guide_hits": info, "needs_guide": False, "trace": [trace],
             "parts": [f"{note}**{top.section}**\n{text}\n\nSource: IT guide › {top.title.split(':')[0]} › {top.section}"]}

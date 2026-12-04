@@ -12,7 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from careconnect import config
+from careconnect import config, llm
 from careconnect.graph import CareConnect
 from careconnect.tools import hospital_it
 
@@ -37,6 +37,7 @@ QUICK = {
 st.set_page_config(page_title="CareConnect AI", page_icon="🏥", layout="centered")
 if "bot" not in st.session_state:
     st.session_state.bot, st.session_state.chat, st.session_state.msgs = CareConnect(), CareConnect.new_chat(), []
+    llm.warm_up()   # load the Ollama model once, so the first real answer isn't the slow one
 
 with st.sidebar:
     st.markdown("### CareConnect AI\nHospital IT help, in plain words.")
@@ -47,7 +48,12 @@ with st.sidebar:
         st.session_state.chat, st.session_state.msgs = CareConnect.new_chat(), []
     if st.button("Reset demo data"):
         hospital_it().reset()
-    st.caption(f"AI writer: {config.LLM_PROVIDER} (none = answers come straight from the IT guide)")
+    if llm.available():
+        model = config.OLLAMA_MODEL if config.LLM_PROVIDER == "ollama" else config.GEMINI_MODEL
+        st.caption(f"AI writer: {config.LLM_PROVIDER} ({model}). If it is off or slow, answers use the IT guide text."
+                   + (f" Last problem: {llm.last_error}" if llm.last_error else ""))
+    else:
+        st.caption("AI writer: off. Answers come straight from the IT guide.")
 
 st.error("**Demo system. Do not type patient information** (names, record numbers, dates of birth of patients).", icon="🔒")
 st.title("How can I help with your IT problem today?")

@@ -30,11 +30,47 @@ python cli.py --user S-2001         # chat in the terminal
 python tests/run_tests.py           # 46 user scenarios -> tests/results_scenarios.md
 python tests/run_tests.py real_talk # 20 messy, unseen messages -> tests/results_real_talk.md
 python mcp_client.py                # MCP demo: list tools, search guide, check printer, list tickets
-python check_llm.py                 # optional: test your Gemini key or Ollama
+python check_llm.py                 # optional: test the AI writer (Ollama) and time its answers
 ```
 
-**Optional AI writer.** Copy `.env.example` to `.env` and set `LLM_PROVIDER=gemini` with `GEMINI_API_KEY=...`
-(or `LLM_PROVIDER=ollama`). Without it, everything still works. Never commit `.env`.
+## AI writer with Ollama (free, no API key)
+
+The agents, routing, fixes and tickets never need a language model. The AI writer only turns the matched
+IT-guide section into short steps for the Knowledge Agent. It is told to use the guide text only, and an
+answer with a phone number or code that isn't in the guide is thrown away. If Ollama is not running,
+the model is missing, or an answer takes longer than `LLM_TIMEOUT` seconds (default 20), the chat shows the
+guide's own steps instead and skips the model for 2 minutes, so a slow model never hangs the demo.
+The grey trace line under each answer says which one you got, for example `ollama (4.2 s)` or `guide text`.
+
+### Set it up in a GitHub Codespace
+
+1. Start the Codespace with more CPU, which makes the model about twice as fast: on GitHub click
+   **Code › Codespaces › … › New with options** and pick **4-core** under Machine type.
+2. In the terminal:
+
+   ```bash
+   pip install -r requirements.txt
+   sudo apt-get update && sudo apt-get install -y zstd       # the Ollama installer needs it
+   curl -fsSL https://ollama.com/install.sh | sh             # installs Ollama
+   ollama serve > /tmp/ollama.log 2>&1 &                     # Codespaces has no systemd, so start it yourself
+   ollama pull qwen2.5:1.5b                                  # about 1 GB, one time
+   cp .env.example .env                                      # then set LLM_PROVIDER=ollama in .env
+   python check_llm.py                                       # should print OK and 3 answer times
+   streamlit run app.py
+   ```
+
+3. Each time the Codespace restarts, run `ollama serve > /tmp/ollama.log 2>&1 &` again before `streamlit run app.py`.
+
+On a laptop, install Ollama from https://ollama.com/download instead of steps 2's first three lines, then run
+the same `ollama pull`, `.env` and `check_llm.py` steps.
+
+**Which model?** `qwen2.5:1.5b` is the default because it runs on a CPU and follows "use only this text" well.
+If `check_llm.py` says answers take more than about 8 seconds, try `OLLAMA_MODEL=qwen2.5:0.5b` (faster, plainer
+writing). With a GPU or a fast laptop, `llama3.2:3b` writes better answers. Set `LLM_PROVIDER=none` to switch
+the writer off: every answer then comes straight from the guide in under a second, and all tests still pass.
+
+To test with the writer on, run `python tests/run_tests.py` with `LLM_PROVIDER=ollama` in `.env`. The results
+show `guide_answers_written_by_ai` and the average response time. Never commit `.env`.
 
 ## Demo users
 

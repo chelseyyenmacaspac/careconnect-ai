@@ -34,6 +34,28 @@ elif config.LLM_PROVIDER == "ollama":
         if not any(h.startswith(config.OLLAMA_MODEL) for h in have):
             print(f"Fix: run `ollama pull {config.OLLAMA_MODEL}`")
     except Exception:
-        print("Ollama isn't running. Fix: install it from https://ollama.com/download and open the app.")
+        print("Ollama isn't running. Fix: in a terminal run `ollama serve` (Codespaces/Linux), "
+              "or open the Ollama app (Mac/Windows). Install steps are in the README.")
 ok, msg = llm.self_test()
 print(("OK: " if ok else "Not using an AI writer: ") + msg)
+
+if ok:
+    # Speed check on a real guide answer, the same call the Knowledge Agent makes.
+    import statistics
+    from careconnect import agents, rag
+    hit = rag.retrieve("How do I connect to the guest wifi?", k=1)[0].chunk
+    prompt = f"GUIDE ({hit.doc} - {hit.section}):\n{hit.text}\n\nQUESTION: How do I connect to the guest wifi?"
+    times = []
+    for i in range(3):
+        out = llm.chat(agents.WRITER_RULES, prompt)
+        if not out:
+            print(f"Run {i + 1}: no answer ({llm.last_error}). The chat would show the guide steps instead.")
+            break
+        times.append(llm.last_ms / 1000)
+        print(f"Run {i + 1}: {times[-1]:.1f} s, grounded={llm.grounded(out, hit.text)}")
+    if times:
+        print(f"\nAverage AI-written answer: {statistics.mean(times):.1f} s (limit LLM_TIMEOUT={config.LLM_TIMEOUT:g} s)")
+        print("Sample answer:\n" + out.strip())
+        if statistics.mean(times) > 8:
+            print("\nThis is slow for a live demo. Try a 4-core Codespace, or OLLAMA_MODEL=qwen2.5:0.5b, "
+                  "or LLM_PROVIDER=none (answers straight from the guide, under 1 s).")
