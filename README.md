@@ -4,6 +4,8 @@ BUS118S Capstone, Group 5. A multi-agent IT help desk for a fictional hospital n
 Nurses, unit clerks, doctors, front desk staff, IT analysts and patients type an IT problem in plain words.
 Four agents work together to fix it, explain it from the IT guide, or open the right ticket.
 
+**Live demo:** [https://chelseyyenmacaspac-careconnect-ai-app-0osaws.streamlit.app/](https://chelseyyenmacaspac-careconnect-ai-app-0osaws.streamlit.app/) (Streamlit Community Cloud; answers come straight from the IT guide)
+
 > All people, IDs, devices and tickets are made up. Never type real patient or staff information.
 
 ## What changed from v1
@@ -35,7 +37,7 @@ python check_llm.py                 # optional: test the AI writer (Ollama) and 
 
 ## Demo link (Streamlit Community Cloud, free)
 
-The app runs on Streamlit Community Cloud with no settings. Ollama can't run there, so the AI writer is off
+Live at https://chelseyyenmacaspac-careconnect-ai-app-0osaws.streamlit.app/. The app runs on Streamlit Community Cloud with no settings. Ollama can't run there, so the AI writer is off
 and every answer comes straight from the IT guide, which is the fully tested mode. The repo is public, so the
 free tier works as is.
 
